@@ -1,0 +1,67 @@
+{
+    "activeFile": "Main_Map.tmj",
+    "expandedProjectPaths": [
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "": {
+            "scaleInDock": 2.1787,
+            "scaleInEditor": 2.24
+        },
+        "/Users/desiherrerias/Downloads/UCSC Coding/CMPM120/PlatformImprovement/assets/platformer-level-1.tmx": {
+            "scale": 1.2379,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 905.9697875434202,
+                "y": 330.80216495678167
+            }
+        },
+        "/Users/desiherrerias/Downloads/UCSC Coding/CMPM120/PlatformImprovement/assets/platformer-level-1.tmx#kenny_tilemap_packed": {
+            "scaleInDock": 1.3469
+        },
+        "Main_Map.tmj": {
+            "scale": 2.1271,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 985.6142165389497,
+                "y": 234.8267594377321
+            }
+        },
+        "Main_Map.tmj#city_tileset": {
+            "scaleInDock": 2.0382,
+            "scaleInEditor": 2.15
+        },
+        "Main_Map.tmj#farm_tileset": {
+            "scaleInDock": 0.9143
+        },
+        "Main_Map.tmj#main_tileset": {
+            "scaleInDock": 1.8694,
+            "scaleInEditor": 1
+        },
+        "Main_Map.tmj#player_avatar": {
+            "scaleInDock": 2.1787
+        }
+    },
+    "frame.defaultDuration": 100,
+    "last.exportedFilePath": "/Users/desiherrerias/Downloads/UCSC Coding/CMPM120/Platformer/assets",
+    "last.imagePath": "/Users/desiherrerias/Downloads/UCSC Coding/CMPM120/Platformer/assets",
+    "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
+    "map.lastUsedFormat": "json",
+    "map.tileHeight": 18,
+    "map.tileWidth": 18,
+    "map.width": 120,
+    "openFiles": [
+        "Main_Map.tmj"
+    ],
+    "project": "Main_Map.tiled-project",
+    "property.type": "bool",
+    "recentFiles": [
+        "Main_Map.tmj",
+        "/Users/desiherrerias/Downloads/UCSC Coding/CMPM120/PlatformImprovement/assets/platformer-level-1.tmx"
+    ],
+    "tileset.embedInMap": true,
+    "tileset.tileSize": {
+        "height": 72,
+        "width": 72
+    }
+}
