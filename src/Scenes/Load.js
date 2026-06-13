@@ -21,7 +21,17 @@ class Load extends Phaser.Scene {
         this.load.image("trees", "background3.png");
         this.load.image("hills", "background4.png");
                          
-        this.load.tilemapTiledJSON("platformer_level", "Main_Map.tmj");
+        //this.load.tilemapTiledJSON("platformer_level", "Main_Map.tmj");
+        this.load.tilemapTiledJSON("level_1", "level1.tmj");
+        this.load.tilemapTiledJSON("level_2", "level2.tmj");
+        this.load.tilemapTiledJSON("level_3", "level3.tmj");
+        this.load.tilemapTiledJSON("level_4", "level4.tmj");
+
+        //load level images
+        this.load.image("level1_image", "level-1.png");
+        this.load.image("level2_image", "level-2.png");
+        this.load.image("level3_image", "level-3.png");
+        this.load.image("level4_image", "level-4.png");
 
         // Load the tilemap as a spritesheet
         this.load.spritesheet("tilemap_sheet", "tilemap_packed.png", {
@@ -65,7 +75,7 @@ class Load extends Phaser.Scene {
 
 
         //create sounds
-        this.scene.start("Platformer");
+        this.scene.start("LevelSelect");
     }
 
     // Never get here since a new scene is started in create()

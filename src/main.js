@@ -17,7 +17,7 @@ let config = {
     },
     width: 1440,
     height: 900,
-    scene: [Load, Platformer, LevelComplete]
+    scene: [Load, Platformer, LevelComplete, LevelSelect, Hud]
 }
 
 var cursors;

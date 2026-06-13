@@ -3,9 +3,9 @@ class Platformer extends Phaser.Scene {
         super("Platformer");
     }
 
-    init(){
+    init(data){
         this.ACCELERATION = 500;
-        this.DRAG = 1500;
+        this.DRAG = 3000;
         this.physics.world.gravity.y = 3000;
         this.JUMP_VELOCITY = -900;
 
@@ -13,6 +13,18 @@ class Platformer extends Phaser.Scene {
         this.player_respawn_y = 400;
 
         this.checkpointcounter = 0;
+
+        this.levelKey = data.levelKey;
+
+        //timer
+        this.elapsedTime = 0;
+        this.timerRunning = false;
+
+        //ghost mechanic
+        this.ghostFrames = [];
+        this.recordingFrames = [];
+        this.ghostIndex = 0;
+        this.frameCount = 0;
     }
     preload(){
         this.load.scenePlugin('AnimatedTiles', './lib/AnimatedTiles.js', 'animatedTiles', 'animatedTiles');
@@ -21,7 +33,7 @@ class Platformer extends Phaser.Scene {
 
     create() {
         //create map
-        this.map = this.add.tilemap("platformer_level", 18, 18, 45, 25);
+        this.map = this.add.tilemap(this.levelKey, 18, 18, 45, 25);
 
         //create audio
         this.jumpsound = this.sound.add('jump', {volume: 0.5});
@@ -236,10 +248,57 @@ class Platformer extends Phaser.Scene {
         });
         my.vfx.jumping.stop();
 
+        //add B key detection
+        this.input.keyboard.on("keydown-B", () => {
+            this.scene.start("LevelSelect");
+        })
+
+        //start timer
+        this.timerRunning = true;
+        this.scene.launch("Hud");
+
+        //create ghost sprite
+        const savedGhost = localStorage.getItem('ghost_' + this.levelKey);
+        if (savedGhost) {
+            this.ghostFrames = JSON.parse(savedGhost);
+            this.ghostSprite = this.physics.add.sprite(this.player_respawn_x, this.player_respawn_y, "character", "alienPink_stand.png").setScale(0.5).setAlpha(0.4);
+            this.ghostSprite.body.allowGravity = false;
+        } else {
+        this.ghostSprite = null;
+        }
+        
+    }
+
+    formatTime(seconds){
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        const ms   = Math.floor((seconds % 1) * 1000);
+        if (mins > 0) {
+            return `${mins}:${String(secs).padStart(2,'0')}.${String(ms).padStart(3,'0')}`;
+        }
+        return `${secs}.${String(ms).padStart(3,'0')}`;
     }
 
 
     update(time, delta) {
+        if(this.timerRunning) {
+            this.elapsedTime += delta / 1000;
+            this.events.emit("updateTimer", "Time: " + this.formatTime(this.elapsedTime));
+        }
+
+        //jumping
+        if(!my.sprite.player.body.blocked.down) {
+            my.sprite.player.anims.play('jump');
+            
+        }
+        if(my.sprite.player.body.blocked.down && Phaser.Input.Keyboard.JustDown(cursors.up)) {
+            my.sprite.player.body.setVelocityY(this.JUMP_VELOCITY);
+            this.jumpsound.play();
+            my.vfx.jumping.startFollow(my.sprite.player, my.sprite.player.displayWidth/2-20, my.sprite.player.displayHeight/2-5, false);
+            my.vfx.jumping.setParticleSpeed(this.PARTICLE_VELOCITY, 0);
+            my.vfx.jumping.explode(30);
+        }
+
         //player movement left and right
         if(cursors.left.isDown) {
             my.sprite.player.body.setAccelerationX(-this.ACCELERATION);
@@ -282,19 +341,6 @@ class Platformer extends Phaser.Scene {
             my.vfx.walking.stop();
         }
 
-   
-        //jumping
-        if(!my.sprite.player.body.blocked.down) {
-            my.sprite.player.anims.play('jump');
-            
-        }
-        if(my.sprite.player.body.blocked.down && Phaser.Input.Keyboard.JustDown(cursors.up)) {
-            my.sprite.player.body.setVelocityY(this.JUMP_VELOCITY);
-            this.jumpsound.play();
-            my.vfx.jumping.startFollow(my.sprite.player, my.sprite.player.displayWidth/2-20, my.sprite.player.displayHeight/2-5, false);
-            my.vfx.jumping.setParticleSpeed(this.PARTICLE_VELOCITY, 0);
-            my.vfx.jumping.explode(30);
-        }
         //player falling dection
         if(my.sprite.player.body.y >= 670){
             my.sprite.player.x = this.player_respawn_x;
@@ -303,9 +349,49 @@ class Platformer extends Phaser.Scene {
             my.sprite.player.body.stop();
         }
 
+        //record potential ghost position every three frames (to save space)
+        this.frameCount++;
+        if (this.frameCount % 3 === 0) {
+                this.recordingFrames.push({
+                x: my.sprite.player.x,
+                y: my.sprite.player.y,
+                flipX: my.sprite.player.flipX,
+                anim: my.sprite.player.anims.currentAnim?.key,
+                t: this.elapsedTime
+            });
+        }
+
+        //playback ghost
+        // Playback ghost
+        if (this.ghostFrames.length > 0 && this.ghostIndex < this.ghostFrames.length) {
+                const ghostFrame = this.ghostFrames[this.ghostIndex];
+            if (ghostFrame.t <= this.elapsedTime) {
+                    this.ghostSprite.setPosition(ghostFrame.x, ghostFrame.y);
+                    this.ghostSprite.setFlipX(ghostFrame.flipX);
+                if (ghostFrame.anim) {
+                    this.ghostSprite.anims.play(ghostFrame.anim, true);
+                }
+                this.ghostIndex++;
+            }
+        } else if (this.ghostFrames.length > 0) {
+            // Ghost finished its run, hide it
+            this.ghostSprite.setVisible(false);
+        }   
+
+
         //check if player finished the game
         if(this.checkpointcounter > 2){
+            this.timerRunning = false;
+            const key = 'bestTime_' + this.levelKey;
+            const savedBest = localStorage.getItem(key);
+            const isNewBest = !savedBest || this.elapsedTime < parseFloat(savedBest);
+            if (isNewBest) {
+                localStorage.setItem(key, this.elapsedTime.toString());
+                localStorage.setItem('ghost_' + this.levelKey, JSON.stringify(this.recordingFrames));
+            }
+
             this.scene.start("LevelComplete");
         }
     }
+
 }
